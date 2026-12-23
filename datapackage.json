@@ -1,0 +1,615 @@
+{
+  "name": "norway-births-and-deaths",
+  "title": "Norway Births, Deaths and Migration by Year",
+  "description": "Births, deaths, marriages, divorces, migration and population in Norway for every year since 1735. In 1742, the worst year, about one person in 19 died.",
+  "keywords": [
+    "norway births and deaths",
+    "norway population history",
+    "norway death rate",
+    "norway birth rate",
+    "norwegian emigration",
+    "norway immigration by year",
+    "norway marriages and divorces",
+    "infant mortality norway"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Creative Commons Attribution 4.0"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Statistics Norway, table 05803: population 1 January and population changes during the calendar year",
+      "path": "https://www.ssb.no/en/statbank/table/05803"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 800,
+    "gate": {
+      "minRows": 292,
+      "maxKeyLoss": 0,
+      "dateField": "year"
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/norway-population-changes.csv",
+      "name": "norway-population-changes",
+      "title": "Population, births, deaths, marriages, divorces and migration in Norway by year",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "population_1_january",
+            "type": "integer",
+            "description": "People living in Norway on 1 January. Blank before 1816, when the source gives only an average for the year.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "population_average",
+            "type": "integer",
+            "description": "Average population over the year. Up to 1815 this is the source's own estimate. From 1816 it is halfway between the 1 January figures at the start and end of the year, worked out by DataHub.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "births",
+            "type": "integer",
+            "description": "Babies born alive.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "deaths",
+            "type": "integer",
+            "description": "Deaths.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "births_per_1000",
+            "type": "number",
+            "description": "Live births per 1,000 people, using the average population. Worked out by DataHub.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "deaths_per_1000",
+            "type": "number",
+            "description": "Deaths per 1,000 people, using the average population. Worked out by DataHub. Not adjusted for age.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "births_outside_marriage",
+            "type": "integer",
+            "description": "Live births to parents who weren't married to each other. Part of births.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "stillbirths",
+            "type": "integer",
+            "description": "Babies born dead (the source calls them late fetal deaths). Not part of births or deaths.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "infant_deaths",
+            "type": "integer",
+            "description": "Deaths of children under one year old. Part of deaths.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "marriages",
+            "type": "integer",
+            "description": "Marriages where the husband lived in Norway. Same-sex marriages are included from 2009.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "divorces",
+            "type": "integer",
+            "description": "Divorces. Same-sex divorces are included from 2010.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "immigration",
+            "type": "integer",
+            "description": "People who moved to Norway from any country, Norwegians coming home included. Starts in 1951.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "emigration",
+            "type": "integer",
+            "description": "People who moved out of Norway. Up to 1950 this counts only those who left for other continents. From 1951 it counts moves to any country.",
+            "constraints": {
+              "minimum": 0
+            }
+          },
+          {
+            "name": "population_change",
+            "type": "integer",
+            "description": "Change in population from 1 January to the next 1 January. Starts in 1816."
+          }
+        ],
+        "primaryKey": [
+          "year"
+        ],
+        "missingValues": [
+          ""
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "births-and-deaths",
+      "title": "About one in 19 people in Norway died in 1742, the worst year since 1735",
+      "description": "Births and deaths per 1,000 people each year from 1735. Deaths peaked at 52 per 1,000 in 1742 and 47 in 1773. They outnumbered births in nine years, the last in 1813. In 1918 the rate was 17. Population figures before 1816 are estimates, so the early rates are rougher.",
+      "resources": [
+        "norway-population-changes"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 400,
+        "padding": {
+          "right": 75
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "y"
+          },
+          {
+            "filter": "isValid(datum.deaths) && datum.deaths !== ''"
+          },
+          {
+            "fold": [
+              "births_per_1000",
+              "deaths_per_1000"
+            ],
+            "as": [
+              "k",
+              "raw"
+            ]
+          },
+          {
+            "calculate": "toNumber(datum.raw)",
+            "as": "v"
+          },
+          {
+            "calculate": "datum.k === 'births_per_1000' ? 'Births' : 'Deaths'",
+            "as": "what"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "y",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "y",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "nice": false
+            },
+            "axis": {
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "Per 1,000 people",
+            "scale": {
+              "domain": [
+                0,
+                56
+              ],
+              "nice": false
+            },
+            "axis": {
+              "values": [
+                0,
+                10,
+                20,
+                30,
+                40,
+                50
+              ]
+            }
+          },
+          "color": {
+            "field": "what",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "Births",
+                "Deaths"
+              ],
+              "range": [
+                "#2563eb",
+                "#111827"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 1.8
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "y",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "what",
+                  "title": "What"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Per 1,000 people",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.y === datum.last"
+              },
+              {
+                "calculate": "datum.what + ' ' + format(datum.v, '.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "left",
+              "dx": 6,
+              "dy": {
+                "expr": "datum.what === 'Births' ? -8 : 8"
+              }
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.what === 'Deaths' && (datum.y === 1742 || datum.y === 1773 || datum.y === 1809)"
+              },
+              {
+                "calculate": "datum.y + ': ' + format(datum.v, '.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "left",
+              "dx": 6,
+              "dy": -4
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.what === 'Deaths' && datum.y === 1918"
+              },
+              {
+                "calculate": "'1918: ' + format(datum.v, '.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "right",
+              "dx": -3,
+              "dy": -14
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "leaving-and-arriving",
+      "title": "17 people per 1,000 moved to Norway in 2022, topping the 15 who left for overseas in 1882",
+      "description": "People moving out of and into Norway each year per 1,000 residents. About 29,000 left for other continents in 1882 and 90,000 people moved to Norway in 2022. Until 1950 only moves to other continents were counted, and there are no figures for 1941 to 1945 or for arrivals before 1951.",
+      "resources": [
+        "norway-population-changes"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 380,
+        "padding": {
+          "right": 95
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "y"
+          },
+          {
+            "filter": "datum.y >= 1836"
+          },
+          {
+            "fold": [
+              "emigration",
+              "immigration"
+            ],
+            "as": [
+              "k",
+              "raw"
+            ]
+          },
+          {
+            "calculate": "isValid(datum.raw) && datum.raw !== '' && toNumber(datum.population_average) > 0 ? 1000 * toNumber(datum.raw) / toNumber(datum.population_average) : null",
+            "as": "v"
+          },
+          {
+            "filter": "datum.v !== null || (datum.k === 'emigration' && datum.y > 1940 && datum.y < 1946)"
+          },
+          {
+            "calculate": "datum.k === 'immigration' ? 'Moved in' : datum.y < 1951 ? 'Left for overseas' : 'Moved out'",
+            "as": "what"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "y",
+                "as": "last"
+              }
+            ]
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "y",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "nice": false
+            },
+            "axis": {
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "title": "People per 1,000 residents",
+            "scale": {
+              "domain": [
+                0,
+                18
+              ],
+              "nice": false
+            },
+            "axis": {
+              "values": [
+                0,
+                5,
+                10,
+                15
+              ]
+            }
+          },
+          "color": {
+            "field": "what",
+            "type": "nominal",
+            "legend": null,
+            "scale": {
+              "domain": [
+                "Left for overseas",
+                "Moved out",
+                "Moved in"
+              ],
+              "range": [
+                "#111827",
+                "#8b929d",
+                "#2563eb"
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.2
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "y",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "what",
+                  "title": "What"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Per 1,000 residents",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.y === datum.last"
+              },
+              {
+                "calculate": "datum.what + ' ' + format(datum.v, '.0f')",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "left",
+              "dx": 6
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.k === 'emigration' && datum.y === 1882"
+              },
+              {
+                "calculate": "'1882: 15 left for overseas'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "left",
+              "dx": 8,
+              "dy": -2
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.k === 'immigration' && datum.y === 2022"
+              },
+              {
+                "calculate": "'2022: 17 moved in'",
+                "as": "lab"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "fontSize": 13,
+              "fontWeight": "bold",
+              "align": "right",
+              "dx": -8,
+              "dy": -2
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

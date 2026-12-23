@@ -1,0 +1,14 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets)",
+  "files": [
+    {
+      "name": "05803.json",
+      "url": "https://data.ssb.no/api/pxwebapi/v2/tables/05803/data?lang=en&valueCodes%5BTid%5D=*&valueCodes%5BContentsCode%5D=*&outputFormat=json-stat2",
+      "bytes": 46343,
+      "updatedBySource": "2026-04-15T06:00:00Z",
+      "sha256": "773cf3626435e6dbb694692574b65da95d944554f28b39ef5e7c239bbb6e31a5",
+      "note": "Size and hash are of the file as downloaded; the archived copy leaves out the contact people."
+    }
+  ]
+}
