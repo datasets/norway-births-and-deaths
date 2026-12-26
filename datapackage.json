@@ -187,7 +187,10 @@
         "width": "container",
         "height": 400,
         "padding": {
-          "right": 8
+          "left": 5,
+          "top": 5,
+          "right": 8,
+          "bottom": 8
         },
         "transform": [
           {
@@ -377,7 +380,10 @@
         "width": "container",
         "height": 380,
         "padding": {
-          "right": 95
+          "left": 5,
+          "top": 5,
+          "right": 8,
+          "bottom": 8
         },
         "transform": [
           {
