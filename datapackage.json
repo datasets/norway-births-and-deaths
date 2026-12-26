@@ -361,34 +361,6 @@
                 "type": "quantitative"
               }
             }
-          },
-          {
-            "transform": [
-              {
-                "filter": "datum.what === 'Deaths' && datum.y === 1918"
-              },
-              {
-                "calculate": "'1918: ' + format(datum.v, '.0f')",
-                "as": "lab"
-              }
-            ],
-            "mark": {
-              "type": "text",
-              "fontSize": 13,
-              "fontWeight": "bold",
-              "align": "right",
-              "dx": -3,
-              "dy": -14
-            },
-            "encoding": {
-              "text": {
-                "field": "lab"
-              },
-              "y": {
-                "field": "v",
-                "type": "quantitative"
-              }
-            }
           }
         ]
       }
